@@ -40,6 +40,10 @@ func main() {
 	defer func() { _ = rdb.Close() }()
 
 	svc := ingest.New(st, stats.NewCache(), rdb, log)
+	if err := svc.RestoreStats(ctx); err != nil {
+		log.Error("restore account stats cache", "err", err)
+		os.Exit(1)
+	}
 	srv := &http.Server{Addr: cfg.HTTPAddr, Handler: httpapi.NewRouter(svc, log)}
 
 	go func() {
@@ -59,5 +63,8 @@ func main() {
 	defer cancel()
 	if err := srv.Shutdown(shutdownCtx); err != nil {
 		log.Error("shutdown", "err", err)
+	}
+	if err := svc.Shutdown(shutdownCtx); err != nil {
+		log.Error("drain background work", "err", err)
 	}
 }

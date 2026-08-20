@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/convin/webhook-ingest/internal/config"
 	"github.com/convin/webhook-ingest/internal/httpapi"
@@ -73,8 +74,18 @@ func NewServer(t *testing.T) (*httptest.Server, *store.Store) {
 
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
 	svc := ingest.New(s, stats.NewCache(), rdb, log)
+	if err := svc.RestoreStats(context.Background()); err != nil {
+		t.Fatalf("restore account stats cache: %v", err)
+	}
 
 	srv := httptest.NewServer(httpapi.NewRouter(svc, log))
-	t.Cleanup(srv.Close)
+	t.Cleanup(func() {
+		srv.Close()
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), time.Second)
+		defer cancel()
+		if err := svc.Shutdown(shutdownCtx); err != nil {
+			t.Errorf("shutdown ingest service: %v", err)
+		}
+	})
 	return srv, s
 }
