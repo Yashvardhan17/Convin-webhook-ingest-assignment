@@ -7,7 +7,7 @@ To make the submission easier to review, I added an `original` branch containing
 
 You can review the complete difference here:
 
-[View changes from the original assignment to the final solution]([https://github.com/Yashvardhan17/Convin-webhook-ingest-assignment/compare/original...main](https://github.com/Yashvardhan17/Convin-webhook-ingest-assignment/compare/original...solution-comparison))
+[View changes from the original assignment to the final solution](https://github.com/Yashvardhan17/Convin-webhook-ingest-assignment/compare/main...solution-comparison)
 
 I added the `original` branch because the repository was initialized after development had begun, so the initial commit did not provide a useful before-and-after comparison.
 
